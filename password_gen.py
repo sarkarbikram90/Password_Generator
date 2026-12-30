@@ -1,5 +1,5 @@
 import streamlit as st
-import random
+import secrets
 import string
 import re
 
@@ -31,6 +31,8 @@ def check_your_password_strength(password):
         feedback.append("Special characters")
     
     # Determine strength
+    if len(password) < 12:
+        score = min(score, 2)
     if score <= 1:
         strength = "Very Weak"
     elif score == 2:
@@ -64,35 +66,9 @@ def get_recommendations(password, score):
         recommendations.append("Add special characters")
     
     if not recommendations:
-        recommendations.append("Your password is strong!")
+        recommendations.append("The example meets these basic checks.")
     
     return recommendations
-
-
-def estimate_crack_time(password):
-    # Simplified estimation
-    charset_size = 0
-    if re.search(r'[a-z]', password):
-        charset_size += 26
-    if re.search(r'[A-Z]', password):
-        charset_size += 26
-    if re.search(r'\d', password):
-        charset_size += 10
-    if re.search(r'[!@#$%^&*()_+\-=\[\]{}|;:,.<>?]', password):
-        charset_size += 32
-    
-    combinations = charset_size ** len(password)
-    
-    if combinations < 1e9:
-        return "Less than a second"
-    elif combinations < 1e12:
-        return "Minutes to hours"
-    elif combinations < 1e15:
-        return "Days to weeks"
-    elif combinations < 1e18:
-        return "Months to years"
-    else:
-        return "Centuries+"
 
 
 # Main app configuration
@@ -100,13 +76,19 @@ st.set_page_config(page_title="Password Generator", page_icon="🔐", layout="wi
 
 st.title("🔐 Generate Password & Check Strength")
 
+st.warning(
+    "This app generates passwords and checks examples on its Streamlit server. "
+    "Use only a trusted local instance for generation. Never enter an existing password."
+)
+st.caption("The score checks character variety and length. It cannot establish that a password is safe.")
+
 tab1, tab2 = st.tabs(["🎲 Generate Your Password", "🔍 Check Your Password Strength"])
 
 # Password Generator Tab
 with tab1:
     st.header("Generate Your Secure Password")
     
-    length = st.slider("Password Length", min_value=8, max_value=25, value=8)
+    length = st.slider("Password Length", min_value=12, max_value=64, value=20)
     
     st.write("**Include:**")
     use_uppercase = st.checkbox("Uppercase letters (A-Z)", value=True)
@@ -135,7 +117,7 @@ with tab1:
             st.error("Please select at least one character type!")
         else:
             # Generate password
-            password = ''.join(random.choice(chars) for _ in range(length))
+            password = ''.join(secrets.choice(chars) for _ in range(length))
             
             st.success("Password generated!")
             st.code(password, language=None)
@@ -159,7 +141,7 @@ with tab1:
 with tab2:
     st.header("Check Password Strength")
     
-    password_input = st.text_input("Enter password to check:", type="password")
+    password_input = st.text_input("Enter a made-up example:", type="password")
     show_password = st.checkbox("Show password")
     
     if show_password and password_input:
@@ -203,9 +185,3 @@ with tab2:
             st.write("**Password Details:**")
             st.write(f"- Length: {len(password_input)} characters")
             st.write(f"- Unique characters: {len(set(password_input))}")
-            
-            # Crack time estimate (simplified)
-            estimate = estimate_crack_time(password_input)
-            st.info(f"⏱️ Estimated time to crack: {estimate}")
-
-st.caption("🔒 Private by design & 100% Stateless: Passwords are generated locally, never stored in a database, and never sent to a server. No data leakage. No password exposure.")

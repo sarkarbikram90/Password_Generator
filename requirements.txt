@@ -17,7 +17,7 @@ narwhals==2.15.0
 numpy==2.4.1
 packaging==26.0
 pandas==2.3.3
-pillow==12.3.0
+pillow==13.0.0
 protobuf==6.33.5
 pyarrow==26.0.1
 pydeck==0.9.1
@@ -28,7 +28,7 @@ requests==2.33.0
 rpds-py==0.30.0
 six==1.17.0
 smmap==5.0.2
-streamlit==1.54.0
+streamlit==1.69.0
 tenacity==9.1.2
 toml==0.10.2
 tornado==6.6.1
